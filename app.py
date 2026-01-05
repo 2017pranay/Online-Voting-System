@@ -8,7 +8,7 @@ app = Flask(__name__)
 db = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="pranay@2203",        # put your MySQL password
+    password="_____",        # put your MySQL password
     database="online_voting"
 )
 cursor = db.cursor(dictionary=True)
