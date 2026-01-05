@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Voting System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: black;
+        }
+        .container {
+            width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #msg {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align:center;">Online Voting System</h2>
+
+    <input type="email" id="email" placeholder="Enter Email">
+    <button onclick="register()">Register</button>
+
+    <input type="text" id="otp" placeholder="Enter OTP">
+    <button onclick="verifyOtp()">Verify OTP</button>
+
+    <select id="candidate">
+        <option>Candidate A</option>
+        <option>Candidate B</option>
+        <option>Candidate C</option>
+    </select>
+    <button onclick="vote()">Vote</button>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+function register() {
+    fetch("/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: document.getElementById("email").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+        document.getElementById("msg").style.color = "blue";
+    });
+}
+
+function verifyOtp() {
+    fetch("/verify", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: document.getElementById("email").value,
+            otp: document.getElementById("otp").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+        document.getElementById("msg").style.color = "green";
+    });
+}
+
+function vote() {
+    fetch("/vote", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: document.getElementById("email").value,
+            candidate: document.getElementById("candidate").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+        document.getElementById("msg").style.color = "green";
+
+        if (data.reset) {
+            setTimeout(resetForm, 2000); // 👈 redirect to new register
+        }
+    });
+}
+
+function resetForm() {
+    document.getElementById("email").value = "";
+    document.getElementById("otp").value = "";
+    document.getElementById("candidate").selectedIndex = 0;
+    document.getElementById("msg").innerText = "Ready for new registration";
+    document.getElementById("msg").style.color = "black";
+}
+</script>
+
+</body>
+</html>
